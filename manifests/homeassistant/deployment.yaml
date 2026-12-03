@@ -21,7 +21,7 @@ spec:
       dnsPolicy: ClusterFirstWithHostNet
       initContainers:
         - name: fetch-nest-go2rtc
-          image: ghcr.io/home-assistant/home-assistant:2026.8.0
+          image: ghcr.io/home-assistant/home-assistant:2026.12.0
           command: ["python", "-c"]
           args:
             - |
@@ -56,7 +56,7 @@ spec:
         # Publish the pinned release asset and create nest-go2rtc before syncing.
         # Dedicated adapter: Nest WebRTC -> loopback RTSP for HA/HomeKit.
         - name: nest-go2rtc
-          image: ghcr.io/home-assistant/home-assistant:2026.8.0
+          image: ghcr.io/home-assistant/home-assistant:2026.12.0
           imagePullPolicy: IfNotPresent
           command: ["/adapter/go2rtc"]
           args: ["-config", "/etc/go2rtc/go2rtc.yaml"]
@@ -83,7 +83,7 @@ spec:
               mountPath: /etc/go2rtc
               readOnly: true
         - name: homeassistant
-          image: ghcr.io/home-assistant/home-assistant:2026.8.0
+          image: ghcr.io/home-assistant/home-assistant:2026.12.0
           imagePullPolicy: IfNotPresent
           securityContext:
             appArmorProfile:
