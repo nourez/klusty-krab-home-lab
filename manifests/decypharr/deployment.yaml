@@ -24,7 +24,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
         - name: bootstrap-config
-          image: ghcr.io/sirrobot01/decypharr:v2.7
+          image: ghcr.io/sirrobot01/decypharr:v2.7.2
           command: [sh, -ec]
           args:
             - |
@@ -46,7 +46,7 @@ spec:
               readOnly: true
       containers:
         - name: decypharr
-          image: ghcr.io/sirrobot01/decypharr:v2.7
+          image: ghcr.io/sirrobot01/decypharr:v2.7.2
           imagePullPolicy: IfNotPresent
           env:
             - name: DECYPHARR_PORT

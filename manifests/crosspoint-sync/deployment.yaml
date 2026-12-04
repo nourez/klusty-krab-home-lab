@@ -24,9 +24,8 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: crosspoint-sync
-          # Upstream publishes the current version on the main tag.
-          image: ghcr.io/crosspoint-reader/crosspoint-sync:main
-          imagePullPolicy: Always
+          image: ghcr.io/crosspoint-reader/crosspoint-sync:0.4.0@sha256:2974b632ebe43cd04656af46892591652784898f59434eda2c5f823ba514b0c9
+          imagePullPolicy: IfNotPresent
           command:
             - node
           args:

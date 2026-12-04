@@ -39,8 +39,8 @@ the app's existing account authentication protects reading data.
 
 `apps/crosspoint-sync-app.yaml` is discovered by the root Argo application.
 Merge these manifests into the default branch and let Argo sync them.
-The upstream `main` image is pinned by digest; update the digest explicitly
-when upgrading.
+The upstream release image is pinned by tag and digest. Update both together
+when upgrading and back up the SQLite PVC before applying database migrations.
 
 ### Temporary BookOrbit audioless compatibility patch
 
