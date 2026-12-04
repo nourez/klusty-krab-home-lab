@@ -8,7 +8,15 @@ spec:
     sources:
         - repoURL: https://metallb.github.io/metallb
           chart: metallb
-          targetRevision: 0.15.2
+          targetRevision: 0.16.2
+          helm:
+              values: |
+                  # This cluster advertises IPs over L2 only; do not install the new FRR-K8s backend.
+                  frrk8s:
+                    enabled: false
+                  speaker:
+                    frr:
+                      enabled: false
         - repoURL: git@github.com:nourez/klusty-krab-home-lab.git
           targetRevision: HEAD
           path: manifests/metallb

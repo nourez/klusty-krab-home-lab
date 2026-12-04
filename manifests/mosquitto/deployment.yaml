@@ -21,7 +21,7 @@ spec:
         fsGroup: 1883
       initContainers:
         - name: generate-passwd
-          image: eclipse-mosquitto:2.1.2-alpine
+          image: eclipse-mosquitto:2.1.4-alpine
           imagePullPolicy: IfNotPresent
           command:
             - /bin/sh
@@ -45,7 +45,7 @@ spec:
               mountPath: /mosquitto/pwfile
       containers:
         - name: mosquitto
-          image: eclipse-mosquitto:2.1.2-alpine
+          image: eclipse-mosquitto:2.1.4-alpine
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1883

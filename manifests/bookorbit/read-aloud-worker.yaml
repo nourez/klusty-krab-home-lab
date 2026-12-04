@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: worker
-          image: ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.6.0@sha256:4ca7f141f346365af8970809f7fb3947c309082c81b5b00cee0cdec5ed6c5f96
+          image: ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.11.0@sha256:a1f33a2352f739fd38827bc25e0bfd9e48d4667a7a0ed6c35d62e9f7bdf311c0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
