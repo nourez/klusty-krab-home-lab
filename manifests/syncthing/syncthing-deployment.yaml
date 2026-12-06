@@ -5,6 +5,9 @@ metadata:
   namespace: syncthing
 spec:
   replicas: 1
+  strategy:
+    # Only one process can open the configuration volume and database.
+    type: Recreate
   selector:
     matchLabels:
       app: syncthing
