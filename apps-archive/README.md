@@ -1,37 +1,37 @@
 # Archived applications
 
-BookOrbit replaces `abs-kosync-bridge`, `audiobookshelf`,
-`audiobookshelf-hardcover-sync`, and `grimmory` as of 2026-10-15.
-Discord–Beeper is also retired. This directory preserves their original
-Application definitions; original workload manifests remain in `manifests/`
-with zero replicas for recovery.
+This directory preserves the Argo CD Applications for retired workloads.
+Their original manifests and Helm values are retained for recovery.
+
+BookOrbit replaced ABS KOReader Sync, Audiobookshelf, its Hardcover sync,
+and Grimmory. Discord–Beeper was retired separately. Live Argo inventory
+confirmed that these five Applications managed only retained storage or
+namespaces and had no cascading deletion finalizers before their entries
+were removed from `apps/`. The shared `beeper` namespace still serves WhatsApp.
 
 ## Retirement rollout
 
-Temporary Application entries remain in `apps/`, pointing to
-`manifests/retired/<service>` instead of the original workloads. These sources
-contain only retained namespaces and PVCs. Argo CD's automated sync and pruning
-therefore remove the retired Deployments, Services, ConfigMap and ABS
-IngressRoute while retaining storage. This avoids racing root pruning against
-child shutdown and releases the retired MetalLB addresses.
+Calibre-Web, CrossPoint Sync, Decypharr, Easynews Plus Plus, and Plex have
+temporary Applications in `apps/` pointing to `manifests/retired/`. Argo CD
+prunes their workload resources while retaining their existing claims and
+managed namespaces. Plex's existing namespace was created by Argo CD's
+`CreateNamespace` sync option. Both Plex claims are retained.
 
-After merge, verify all five Applications have synced the merged revision and
-are healthy, all six Deployments (including Grimmory MariaDB) are gone, and
-the four public Services plus MariaDB Service and ABS IngressRoute are gone.
-Confirm PVCs and namespaces remain. Host-path data and out-of-band secrets
-are not removed. Keep the shared `beeper` namespace and bridge-manager Secret
-for WhatsApp. No change is made to the WhatsApp Application.
+After syncing, confirm the five Applications are synced to the retirement
+revision, their Deployments and Services are gone, and their existing claims
+are still bound to the same volumes. Then verify the live Applications have
+no cascading deletion finalizers and remove the five temporary entries from
+`apps/` in a follow-up change. Keep the retained manifests and archived
+Application definitions for recovery.
 
-Only after this verification, remove the five temporary entries from `apps/`
-in a follow-up PR. Keep `manifests/retired/` and these archived definitions.
-The Applications have no cascading deletion finalizer in Git; inspect live
-finalizers before removal. Do not cascade-delete Applications or delete
-namespaces/PVCs. Live cluster cleanup has not been verified by this PR.
-
-Cloudflare routes are managed outside this repo and can be disabled separately.
+The BookOrbit download-cache cleanup CronJob is suspended because it needs
+Decypharr's API. BookOrbit's configured Decypharr downloader will be
+unavailable once Argo prunes its Service. Cloudflare routes are managed
+outside this repository.
 
 ## Restore
 
-Replace the temporary Application with its archived definition (or copy it back
-to `apps/` after cleanup), set the original deployment replicas to 1 (both for
-Grimmory), and let Argo CD sync. Confirm storage and out-of-band secrets exist.
+Copy the archived Application back to `apps/` and verify that its retained
+storage and out-of-band secrets exist. For workloads archived at zero
+replicas, restore one replica in the original manifests or Helm values.
+Grimmory requires both its application and MariaDB deployments.
