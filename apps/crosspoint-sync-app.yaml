@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: git@github.com:nourez/klusty-krab-home-lab.git
     targetRevision: HEAD
-    path: manifests/crosspoint-sync
+    path: manifests/retired/crosspoint-sync
     directory:
       recurse: true
   destination:

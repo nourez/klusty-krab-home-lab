@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: git@github.com:nourez/klusty-krab-home-lab.git
     targetRevision: HEAD
-    path: manifests/easynews-plus-plus
+    path: manifests/retired/easynews-plus-plus
     directory:
       recurse: true
   destination:

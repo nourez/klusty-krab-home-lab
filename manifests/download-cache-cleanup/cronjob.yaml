@@ -4,7 +4,8 @@ metadata:
   name: download-cache-cleanup
   namespace: bookorbit
 spec:
-  suspend: false
+  # This job requires the archived Decypharr API.
+  suspend: true
   schedule: "30 4 * * *"
   timeZone: America/Toronto
   concurrencyPolicy: Forbid
