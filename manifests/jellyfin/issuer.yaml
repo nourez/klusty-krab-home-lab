@@ -12,7 +12,7 @@ spec:
     solvers:
       - selector:
           dnsNames:
-            - jellyfin.nourez.dev
+            - jellyfin.nourez.net
         dns01:
           cloudflare:
             apiTokenSecretRef:

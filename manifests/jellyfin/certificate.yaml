@@ -6,7 +6,7 @@ metadata:
 spec:
   secretName: jellyfin-tls
   dnsNames:
-    - jellyfin.nourez.dev
+    - jellyfin.nourez.net
   issuerRef:
     name: jellyfin-letsencrypt
     kind: Issuer
