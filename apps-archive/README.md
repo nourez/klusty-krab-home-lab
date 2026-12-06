@@ -1,37 +1,22 @@
 # Archived applications
 
-This directory preserves the Argo CD Applications for retired workloads.
-Their original manifests and Helm values are retained for recovery.
+These Argo CD Application definitions are kept for reference outside the
+root application's sync path.
 
-BookOrbit replaced ABS KOReader Sync, Audiobookshelf, its Hardcover sync,
-and Grimmory. Discord–Beeper was retired separately. Live Argo inventory
-confirmed that these five Applications managed only retained storage or
-namespaces and had no cascading deletion finalizers before their entries
-were removed from `apps/`. The shared `beeper` namespace still serves WhatsApp.
+ABS KOReader Sync, Audiobookshelf, its Hardcover sync, Discord–Beeper,
+Grimmory, Calibre-Web, CrossPoint Sync, Decypharr, Easynews Plus Plus, and Plex
+are retired. Their workloads and Services were pruned before the remaining
+Application entries and retirement manifests were removed. Their dedicated
+Longhorn claims are no longer retained for recovery.
 
-## Retirement rollout
-
-Calibre-Web, CrossPoint Sync, Decypharr, Easynews Plus Plus, and Plex have
-temporary Applications in `apps/` pointing to `manifests/retired/`. Argo CD
-prunes their workload resources while retaining their existing claims and
-managed namespaces. Plex's existing namespace was created by Argo CD's
-`CreateNamespace` sync option. Both Plex claims are retained.
-
-After syncing, confirm the five Applications are synced to the retirement
-revision, their Deployments and Services are gone, and their existing claims
-are still bound to the same volumes. Then verify the live Applications have
-no cascading deletion finalizers and remove the five temporary entries from
-`apps/` in a follow-up change. Keep the retained manifests and archived
-Application definitions for recovery.
+The shared SMB media volume `media-pv` and its contents under `/mnt/media`
+are outside this retirement. WhatsApp continues to use the shared `beeper`
+namespace and its own claim. Jellyfin is active under `apps/jellyfin-app.yaml`.
+The archived Jellyfin definition is historical.
 
 The BookOrbit download-cache cleanup CronJob is suspended because it needs
-Decypharr's API. BookOrbit's configured Decypharr downloader will be
-unavailable once Argo prunes its Service. Cloudflare routes are managed
-outside this repository.
+Decypharr's API. Cloudflare routes are managed outside this repository.
 
-## Restore
-
-Copy the archived Application back to `apps/` and verify that its retained
-storage and out-of-band secrets exist. For workloads archived at zero
-replicas, restore one replica in the original manifests or Helm values.
-Grimmory requires both its application and MariaDB deployments.
+Restoring any of the retired apps requires provisioning storage as needed
+and recreating its out-of-band secrets. Check replica counts and settings
+in the original workload definitions before restoring an Application.
