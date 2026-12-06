@@ -62,6 +62,16 @@ migrate its database. Disposable cache uses a disk-backed 2Gi emptyDir; transcod
 
 ## Cloudflare Tunnel
 
+Complete the first-run wizard and create the administrator before publishing
+the hostname. Use a localhost-only connection for initial setup:
+
+```sh
+kubectl -n jellyfin port-forward --address 127.0.0.1 svc/jellyfin 18096:8096
+```
+
+Open `http://127.0.0.1:18096/web/`. The mounted media is available at
+`/media`.
+
 `manifests/cloudflared/deployment.yaml` runs two replicas of an existing
 **remotely managed** tunnel using Secret `cloudflared/tunnel-token`, key `token`.
 Its public hostname routes are configured in Cloudflare, not in git. Keep that
@@ -73,7 +83,7 @@ its published application route:
 
 | Setting | Value |
 | --- | --- |
-| Public hostname | `jellyfin.nourez.dev` |
+| Public hostname | `jellyfin.nourez.net` |
 | Service type | HTTP |
 | Origin URL | `jellyfin.jellyfin.svc.cluster.local:8096` |
 | Path | Empty (all paths, including WebSockets) |
@@ -94,7 +104,7 @@ public URL; it does not create the Cloudflare route. The former Streamyfin optim
 
 ## Local HTTPS and AdGuard split DNS
 
-LAN clients use `https://jellyfin.nourez.dev` through Traefik at `10.0.0.225`.
+LAN clients use `https://jellyfin.nourez.net` through Traefik at `10.0.0.225`.
 AdGuard resolves that hostname to Traefik; requests and video stay on the LAN.
 Outside the LAN, public DNS continues to use the existing Cloudflare Tunnel.
 The Traefik HelmChartConfig pins its current MetalLB address to `10.0.0.225`.
@@ -109,7 +119,7 @@ normally do not trust that CA.
 
 ### One-time credential setup
 
-Create a Cloudflare API token limited to the **nourez.dev** zone with
+Create a Cloudflare API token limited to the **nourez.net** zone with
 **Zone → DNS → Edit** and **Zone → Zone → Read** permissions. The tunnel token
 is a different credential. Store the DNS token out-of-band in namespace
 `jellyfin`, Secret `jellyfin-cloudflare-dns`, key `api-token`.
@@ -135,8 +145,8 @@ the certificate cannot issue and local HTTPS will not be trusted yet.
 1. Merge and let Argo sync. With the DNS token Secret present, verify:
    ```sh
    kubectl -n jellyfin wait --for=condition=Ready certificate/jellyfin-tls --timeout=300s
-   curl --resolve jellyfin.nourez.dev:443:10.0.0.225 \
-     https://jellyfin.nourez.dev/health
+   curl --resolve jellyfin.nourez.net:443:10.0.0.225 \
+     https://jellyfin.nourez.net/health
    ```
    The response should be `Healthy` without skipping certificate verification.
    If issuance stalls, inspect the Issuer, Certificate, Orders, and Challenges.
@@ -146,14 +156,14 @@ the certificate cannot issue and local HTTPS will not be trusted yet.
 
    | Domain | Answer |
    | --- | --- |
-   | `jellyfin.nourez.dev` | `10.0.0.225` |
+   | `jellyfin.nourez.net` | `10.0.0.225` |
 
    Add the exact hostname, not a wildcard for the zone. AdGuard's runtime
    configuration is on its PVC and this rewrite is configured through its UI;
    it is not applied by these Kubernetes manifests. Keep public DNS pointed at
    Cloudflare, and flush cached DNS on clients after adding the local rewrite.
 3. From a LAN client using AdGuard, verify DNS returns `10.0.0.225`, then open
-   `https://jellyfin.nourez.dev`. Verify HTTP redirects to HTTPS. Check that
+   `https://jellyfin.nourez.net`. Verify HTTP redirects to HTTPS. Check that
    IPv6/AAAA responses do not select a public address; clients bypassing AdGuard
    through encrypted DNS, a VPN, or another resolver may still use the tunnel.
 4. Verify seeking and playback locally, then test the same hostname on cellular

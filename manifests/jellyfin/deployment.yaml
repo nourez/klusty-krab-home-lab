@@ -31,7 +31,7 @@ spec:
             - name: TZ
               value: America/Toronto
             - name: JELLYFIN_PublishedServerUrl
-              value: https://jellyfin.nourez.dev
+              value: https://jellyfin.nourez.net
           ports:
             - name: http
               containerPort: 8096
