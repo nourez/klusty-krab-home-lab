@@ -162,13 +162,13 @@ after adding the Secret key. Then retry saving the provider in Settings → Serv
 
 ## CPU read-aloud worker
 
-The API uses `ghcr.io/bookorbit/bookorbit:3.11.0`. The worker uses the
-matching published `ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.11.0`, pinned
+The API uses `ghcr.io/bookorbit/bookorbit:3.12.0`. The worker uses the
+matching published `ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.12.0`, pinned
 to its GHCR multi-platform digest (linux/amd64 and linux/arm64). Configuration,
 authenticated `/health`, UID/GID and filesystem layout follow
 [upstream read-aloud documentation](https://github.com/bookorbit/bookorbit/blob/main/docs/READ_ALOUD.md),
-the [3.11.0 Compose file](https://github.com/bookorbit/bookorbit/blob/v3.11.0/docker-compose.yml)
-and [worker image](https://github.com/bookorbit/bookorbit/blob/v3.11.0/workers/read-aloud/Dockerfile).
+the [3.12.0 Compose file](https://github.com/bookorbit/bookorbit/blob/v3.12.0/docker-compose.yml)
+and [worker image](https://github.com/bookorbit/bookorbit/blob/v3.12.0/workers/read-aloud/Dockerfile).
 
 This aligns an existing EPUB with its audiobook; it does not synthesize speech.
 The worker runs one job at a time, explicitly on CPU, with requests of 500m CPU
@@ -249,7 +249,7 @@ kubectl top nodes
 kubectl -n bookorbit logs deployment/bookorbit-read-aloud-worker --tail=100
 ```
 
-Expect version `3.11.0`, CPU device, all three readable library roots, and free
+Expect version `3.12.0`, CPU device, all three readable library roots, and free
 space on the data volume. Confirm all `/books/*` mounts report `ro` and
 `/data/read-aloud` reports `rw`. Readiness/startup/liveness probes authenticate
 against `/health`; tokens are never embedded in probe arguments.
