@@ -16,6 +16,8 @@ spec:
         app: romm
     spec:
       automountServiceAccountToken: false
+      # Service links would set ROMM_PORT to a URL, overriding the app port.
+      enableServiceLinks: false
       nodeSelector:
         kubernetes.io/hostname: klusty-krab-node-1
       initContainers:
@@ -25,7 +27,8 @@ spec:
             - sh
             - -ec
             - |
-              until mariadb --host=romm-db --user=romm --connect-timeout=5 romm -e 'SELECT 1' >/dev/null; do
+              until mariadb --host=romm-db --user=romm --connect-timeout=5 \
+                romm -e 'SELECT 1' >/dev/null; do
                 sleep 5
               done
           env:
