@@ -16,6 +16,8 @@ spec:
       labels:
         app: syncthing
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: klusty-krab-node-1
       containers:
         - name: syncthing
           image: syncthing/syncthing:2.1.7
@@ -57,6 +59,8 @@ spec:
               mountPath: /Cemu
             - name: eden-saves
               mountPath: /Eden
+            - name: romm-save-pilot
+              mountPath: /romm-save-pilot
       volumes:
         - name: saves
           persistentVolumeClaim:
@@ -73,3 +77,7 @@ spec:
         - name: eden-saves
           persistentVolumeClaim:
             claimName: syncthing-eden-pvc
+        - name: romm-save-pilot
+          hostPath:
+            path: /mnt/retrogaming/RoMM-Save-Pilot
+            type: DirectoryOrCreate

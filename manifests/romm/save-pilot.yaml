@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: romm-save-pilot
+  namespace: romm
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: romm-save-pilot
+  template:
+    metadata:
+      labels:
+        app: romm-save-pilot
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/hostname: klusty-krab-node-1
+      containers:
+        - name: bridge
+          image: ghcr.io/amn-96/romm_syncthing_sync@sha256:c0efb1bdba28516cc005ed8d1cec7d31a4e2abe80904b14be2bd17375c3626b6
+          ports:
+            - name: dashboard
+              containerPort: 8080
+          env:
+            - name: ROMM_URL
+              value: http://romm
+            - name: ROMM_AUTH_TYPE
+              value: api
+            - name: ROMM_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: romm-save-pilot
+                  key: api-token
+            - name: SAVE_SYNC_FOLDER
+              value: /syncdata/saves
+            - name: STATE_SYNC_FOLDER
+              value: /syncdata/states
+            - name: PLATFORM_MAP_FILE
+              value: /config/platform_mapping.yaml
+            - name: DATA_DIR
+              value: /data
+            - name: PUSH_ONLY
+              value: "true"
+            - name: ROMM_SNAPSHOTS
+              value: "false"
+          readinessProbe:
+            tcpSocket:
+              port: dashboard
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          volumeMounts:
+            - name: pilot
+              mountPath: /syncdata/saves/gba
+              readOnly: true
+            - name: data
+              mountPath: /data
+            - name: states
+              mountPath: /syncdata/states
+            - name: mapping
+              mountPath: /config
+              readOnly: true
+      volumes:
+        - name: pilot
+          hostPath:
+            path: /mnt/retrogaming/RoMM-Save-Pilot
+            type: Directory
+        - name: data
+          persistentVolumeClaim:
+            claimName: romm-save-pilot
+        - name: states
+          emptyDir: {}
+        - name: mapping
+          configMap:
+            name: romm-save-pilot
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: romm-save-pilot
+  namespace: romm
+data:
+  platform_mapping.yaml: |
+    gba:
+      - gba
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: romm-save-pilot
+  namespace: romm
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
