@@ -4,7 +4,7 @@ metadata:
   name: romm-save-pilot
   namespace: romm
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -67,7 +67,7 @@ spec:
       volumes:
         - name: pilot
           hostPath:
-            path: /mnt/retrogaming/RoMM-Save-Pilot
+            path: /mnt/retrogaming/Saves/gba
             type: Directory
         - name: data
           persistentVolumeClaim:
