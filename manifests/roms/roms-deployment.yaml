@@ -4,7 +4,7 @@ metadata:
     name: samba
     namespace: roms
 spec:
-    replicas: 1
+    replicas: 0
     selector:
         matchLabels:
             app: samba
