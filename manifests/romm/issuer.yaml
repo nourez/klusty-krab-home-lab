@@ -1,0 +1,20 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: romm-letsencrypt
+  namespace: romm
+spec:
+  acme:
+    email: nourez.raw@gmail.com
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: romm-letsencrypt-account
+    solvers:
+      - selector:
+          dnsNames:
+            - romm.nourez.net
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: romm-cloudflare-dns
+              key: api-token

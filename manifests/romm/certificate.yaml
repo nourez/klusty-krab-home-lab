@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: romm-tls
+  namespace: romm
+spec:
+  secretName: romm-tls
+  dnsNames:
+    - romm.nourez.net
+  issuerRef:
+    name: romm-letsencrypt
+    kind: Issuer
+  privateKey:
+    rotationPolicy: Always

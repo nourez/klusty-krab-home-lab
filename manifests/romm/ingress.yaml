@@ -1,0 +1,43 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: romm-https
+  namespace: romm
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: Host(`romm.nourez.net`)
+      kind: Rule
+      services:
+        - name: romm
+          port: 80
+  tls:
+    secretName: romm-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: romm-https-redirect
+  namespace: romm
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: romm-http
+  namespace: romm
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`romm.nourez.net`)
+      kind: Rule
+      middlewares:
+        - name: romm-https-redirect
+      services:
+        - name: romm
+          port: 80
