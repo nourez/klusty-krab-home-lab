@@ -48,3 +48,30 @@ over SMB and rescan its platform to confirm RoMM sees the new file.
 6. To stop the pilot, return bridge replicas to 0 through Argo and pause the
    pilot share on both peers. Keep the pilot data and sync history for recovery.
    The existing save shares remain available throughout.
+
+## Production migration
+
+The production backup is under
+`/mnt/retrogaming/ROMM-MIGRATION-BACKUPS/20261217`. This directory sits outside
+the ROM library and shares its physical disk. Keep it until every device passes
+its acceptance checks.
+
+Run `tools/romm/migrate_roms.py` on the storage node or in a temporary pod that
+mounts `/mnt/retrogaming`. Pass the same `--retrogaming` and `--run-id` to all
+subcommands. Start with `plan`, then run `stage` for a checksummed ROM backup and
+extraction. Back up the database, assets, configuration, and save trees separately
+into the same dated directory and test the database restore. With RoMM, the save
+bridge, and the ROM Samba deployment stopped, run `cutover`. The tool checks the
+ROM manifests before switching trees. Remount the library by starting the
+deployments from Git and rescan RoMM. If the cutover fails, stop those writers
+again and run `rollback`, which keeps the post-cutover tree for recovery.
+
+Use the existing Cloudflare Tunnel with `romm.nourez.net` as the public hostname
+and `http://romm.romm.svc.cluster.local:80` as its origin. The namespaced Issuer
+uses `romm-cloudflare-dns` and writes the trusted certificate into `romm-tls`.
+After the Certificate is Ready, configure AdGuard to resolve the exact hostname
+to `10.0.0.225` and verify HTTPS from the LAN and an external connection.
+
+Onboard RetroBat on the CRT VM, RetroDECK with Tender, the Linux browser, then
+Manic on iPhone. Back up local saves and verify each device before moving on.
+Leave the Thor's existing Syncthing configuration in service for its return.

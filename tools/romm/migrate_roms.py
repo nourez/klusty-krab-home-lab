@@ -34,6 +34,17 @@ def inventory(root):
     return entries
 
 
+def fingerprint(root):
+    entries = {}
+    for path in sorted(root.rglob("*")):
+        status = path.lstat()
+        entries[path.relative_to(root).as_posix()] = [
+            status.st_mode, status.st_ino, status.st_size,
+            status.st_mtime_ns, status.st_ctime_ns,
+        ]
+    return entries
+
+
 def archive_plan(root, path, occupied):
     relative = path.relative_to(root)
     if relative.parts[0].lower() in PRESERVE:
@@ -134,15 +145,32 @@ def stage(source, backup):
                     raise ValueError(f"Extraction size mismatch: {target}")
         archive_path.unlink()
     write_json(backup / "plan.json", migration)
+    source_before = fingerprint(source)
+    if original != inventory(source) or source_before != fingerprint(source):
+        raise ValueError("The live ROM tree changed during staging")
+    snapshots = {"source": source_before, "original": fingerprint(backup / "original"),
+                 "staged": fingerprint(staged)}
     write_json(backup / "staged.sha256.json", inventory(staged))
+    if snapshots != tree_fingerprints(source, backup):
+        raise ValueError("A migration tree changed during verification")
+    write_json(backup / "verified-fingerprints.json", snapshots)
     print(f"Verified backup and staging complete: {backup}", flush=True)
 
 
+def tree_fingerprints(source, backup):
+    return {"source": fingerprint(source), "original": fingerprint(backup / "original"),
+            "staged": fingerprint(backup / "staged")}
+
+
 def verify(source, backup):
+    before = tree_fingerprints(source, backup)
     for tree, manifest in ((source, "original"), (backup / "original", "original"),
                            (backup / "staged", "staged")):
         if inventory(tree) != json.loads((backup / f"{manifest}.sha256.json").read_text()):
             raise ValueError(f"Checksum mismatch: {tree}")
+    if before != tree_fingerprints(source, backup):
+        raise ValueError("A migration tree changed during verification")
+    write_json(backup / "verified-fingerprints.json", before)
 
 
 def main():
@@ -163,7 +191,11 @@ def main():
     elif args.action == "verify":
         verify(source, backup)
     elif args.action == "cutover":
-        verify(source, backup)
+        verified = backup / "verified-fingerprints.json"
+        if not verified.is_file():
+            verify(source, backup)
+        if json.loads(verified.read_text()) != tree_fingerprints(source, backup):
+            raise ValueError("A migration tree changed after verification. Run verify again.")
         source.rename(previous)
         try:
             (backup / "staged").rename(source)
