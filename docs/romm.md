@@ -1,8 +1,8 @@
-# RoMM and the GBA save pilot
+# RoMM production operations
 
 RoMM indexes the files Samba serves at `smb://10.0.0.247/ROMs`. Both services
-use `/mnt/retrogaming/ROMS` on `klusty-krab-node-1`. RoMM has read-only access.
-Copy or remove ROMs over SMB, then rescan the affected platform in RoMM. The
+use `/mnt/retrogaming/ROMS` on `klusty-krab-node-1`. RoMM can write to the library for web uploads.
+You can also copy ROMs over SMB and rescan the affected platform. The
 existing platform folders fit RoMM's default layout. Check uncommon platforms
 in Library Management and add folder aliases there if needed.
 
@@ -19,35 +19,18 @@ wizard, create your administrator account, and scan GBA and a few other
 representative platforms. Confirm you can download a game. Copy a disposable ROM
 over SMB and rescan its platform to confirm RoMM sees the new file.
 
-## Run the save pilot
+## Save bridge
 
-1. In RoMM, create a dedicated non-admin account with access to the test GBA
-   ROM. While signed in as that user, create an unbound API token with
-   `me.read`, `roms.read`, `assets.read`, and `assets.write`. Provision it as
-   key `api-token` in the `romm/romm-save-pilot` Secret. Do not give the bridge
-   a Syncthing API key.
-2. In the server Syncthing UI, create folder ID `romm-gba-pilot` at
-   `/romm-save-pilot`. Use Send & Receive and enable Staggered File Versioning.
-   Share it only with the test client, using a new directory on that client.
-   Leave existing folders and their IDs in place.
-3. Point a dedicated RetroArch configuration at the new client folder for
-   in-game saves. Keep save states elsewhere and keep native RoMM sync off in
-   this configuration. Seed the share with a copy of one disposable GBA
-   `.srm` whose basename matches the indexed ROM. Confirm Syncthing receives it
-   before starting the bridge.
-4. Set the bridge replicas to 1 in `manifests/romm/save-pilot.yaml` and sync via
-   Argo. Inspect the bridge with
-   `kubectl -n romm port-forward deploy/romm-save-pilot 18080:8080`.
-   Verify the pilot account can download the uploaded save from RoMM.
-5. Set `PUSH_ONLY` to `"false"` and remove `readOnly: true` from the bridge's
-   **pilot** mount, then sync again. Keep snapshot mode off for this file-based
-   test. Change the save using a compatible RoMM client signed in to the same
-   account, then verify the bytes reach Syncthing and the game loads the save
-   in RetroArch. Test competing changes on disposable copies and verify
-   recovery with the bridge dashboard and Syncthing's version history.
-6. To stop the pilot, return bridge replicas to 0 through Argo and pause the
-   pilot share on both peers. Keep the pilot data and sync history for recovery.
-   The existing save shares remain available throughout.
+The bridge reads the existing `/mnt/retrogaming/Saves` tree and uploads matched
+saves to the RoMM account that owns the API token in Secret
+`romm/romm-save-pilot`. The pilot's deployment and history claim retain their
+original names. The dashboard is available with
+`kubectl -n romm port-forward deploy/romm-save-pilot 18080:8080`.
+
+Use the dashboard to review unmatched titles and conflicts. Keep upload-only
+mode until a disposable save has passed a round trip for the group being enabled.
+The standalone Dolphin, Cemu, and Eden trees continue to sync using their existing
+Syncthing folders. Validate each format before giving it a RoMM writer.
 
 ## Production migration
 
@@ -72,6 +55,26 @@ uses `romm-cloudflare-dns` and writes the trusted certificate into `romm-tls`.
 After the Certificate is Ready, configure AdGuard to resolve the exact hostname
 to `10.0.0.225` and verify HTTPS from the LAN and an external connection.
 
-Onboard RetroBat on the CRT VM, RetroDECK with Tender, the Linux browser, then
-Manic on iPhone. Back up local saves and verify each device before moving on.
-Leave the Thor's existing Syncthing configuration in service for its return.
+## Device checklist
+
+Back up each client's local saves and emulator configuration before pairing.
+Use the same RoMM account as the GBA bridge. Test with one game before enabling
+larger sync sets, and keep one active save sync method per local directory.
+
+1. **RetroBat on the Windows 10 CRT VM.** Install RomMBat, point it at
+   `https://romm.nourez.net`, and sync a small GBA set. Verify RetroBat launches
+   the game on the CRT with the existing video settings, resumes an in-game save,
+   and sends and retrieves a new disposable save.
+2. **Steam Deck.** Install RetroDECK and the Tender Decky plugin. Pair to the
+   same server, install one game, launch from Steam Gaming Mode, and verify a
+   save round trip before widening the library.
+3. **Linux PC.** Open the HTTPS library in the browser and confirm it can play
+   and resume a game. If you prefer local RetroArch, check whether its build
+   supports WebDAV Cloud Sync before switching that emulator's save directory.
+4. **iPhone with Manic Emulator.** Pair Manic on the home LAN, import the
+   uncompressed Metroid: Zero Mission (USA) from RoMM, and use Manic's manual
+   sync to pull its in-game save. Confirm your save slot loads. Test upload
+   only if the installed Manic build offers it.
+
+Resume the Thor after its repair. Its existing Syncthing paths and folder IDs
+remain the compatibility path for Cocoon.

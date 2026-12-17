@@ -166,6 +166,7 @@ def verify(source, backup):
     before = tree_fingerprints(source, backup)
     for tree, manifest in ((source, "original"), (backup / "original", "original"),
                            (backup / "staged", "staged")):
+        print(f"Verifying {tree}", flush=True)
         if inventory(tree) != json.loads((backup / f"{manifest}.sha256.json").read_text()):
             raise ValueError(f"Checksum mismatch: {tree}")
     if before != tree_fingerprints(source, backup):

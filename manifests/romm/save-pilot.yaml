@@ -55,7 +55,7 @@ spec:
               memory: 128Mi
           volumeMounts:
             - name: pilot
-              mountPath: /syncdata/saves/gba
+              mountPath: /syncdata/saves
               readOnly: true
             - name: data
               mountPath: /data
@@ -67,7 +67,7 @@ spec:
       volumes:
         - name: pilot
           hostPath:
-            path: /mnt/retrogaming/Saves/gba
+            path: /mnt/retrogaming/Saves
             type: Directory
         - name: data
           persistentVolumeClaim:
@@ -85,8 +85,83 @@ metadata:
   namespace: romm
 data:
   platform_mapping.yaml: |
-    gba:
-      - gba
+    3ds: ["3ds", "n3ds"]
+    64dd: ["64dd", "n64dd"]
+    acorn-archimedes: ["acorn-archimedes", "archimedes"]
+    acorn-electron: ["acorn-electron", "electron"]
+    acpc: ["acpc", "amstradcpc"]
+    adventure-vision: ["adventure-vision", "advision"]
+    amiga: ["amiga", "amiga1200", "amiga500"]
+    amiga-cd32: ["amiga-cd32", "amigacd32"]
+    amstrad-gx4000: ["amstrad-gx4000", "gx4000"]
+    apf: ["apf", "apfm1000"]
+    apple-iigs: ["apple-iigs", "apple2gs"]
+    appleii: ["appleii", "apple2"]
+    arcadia-2001: ["arcadia-2001", "arcadia"]
+    astrocade: ["astrocade", "astrocde"]
+    atari-jaguar-cd: ["atari-jaguar-cd", "jaguarcd"]
+    atari-st: ["atari-st", "atarist"]
+    atari-xegs: ["atari-xegs", "xegs"]
+    bbcmicro: ["bbcmicro", "bbc"]
+    browser: ["browser", "flash"]
+    c-plus-4: ["c-plus-4", "cplus4"]
+    camputers-lynx: ["camputers-lynx", "camplynx"]
+    casio-pv-1000: ["casio-pv-1000", "pv1000"]
+    colecoadam: ["colecoadam", "adam"]
+    commodore-cdtv: ["commodore-cdtv", "amigacdtv"]
+    cpet: ["cpet", "pet"]
+    creativision: ["creativision", "crvision"]
+    dc: ["dc", "dreamcast"]
+    doom: ["doom", "gzdoom", "prboom"]
+    epoch-game-pocket-computer: ["epoch-game-pocket-computer", "gamepock"]
+    epoch-super-cassette-vision: ["epoch-super-cassette-vision", "scv"]
+    fairchild-channel-f: ["fairchild-channel-f", "channelf"]
+    fm-7: ["fm-7", "fm7"]
+    fm-towns: ["fm-towns", "fmtowns"]
+    g-and-w: ["g-and-w", "gameandwatch"]
+    game-dot-com: ["game-dot-com", "gamecom"]
+    gb: ["gb", "gb2players"]
+    gbc: ["gbc", "gbc2players"]
+    genesis: ["genesis", "megadrive", "msu-md"]
+    handheld-electronic-lcd: ["handheld-electronic-lcd", "lcdgames"]
+    hartung: ["hartung", "gmaster"]
+    mac: ["mac", "macintosh"]
+    mega-duck-slash-cougar-boy: ["mega-duck-slash-cougar-boy", "megaduck"]
+    msx: ["msx", "msx1"]
+    msx-turbo: ["msx-turbo", "msxturbor"]
+    msx2plus: ["msx2plus", "msx2+"]
+    neo-geo-cd: ["neo-geo-cd", "neogeocd"]
+    neo-geo-pocket: ["neo-geo-pocket", "ngp"]
+    neo-geo-pocket-color: ["neo-geo-pocket-color", "ngpc"]
+    neogeoaes: ["neogeoaes", "neogeo"]
+    ngc: ["ngc", "gamecube"]
+    pc-8800-series: ["pc-8800-series", "pc88"]
+    pc-9800-series: ["pc-9800-series", "pc98"]
+    philips-cd-i: ["philips-cd-i", "cdi"]
+    plug-and-play: ["plug-and-play", "plugnplay"]
+    pokemon-mini: ["pokemon-mini", "pokemini"]
+    rpg-maker: ["rpg-maker", "easyrpg"]
+    sam-coupe: ["sam-coupe", "samcoupe"]
+    sega32: ["sega32", "sega32x"]
+    sharp-x68000: ["sharp-x68000", "x68000"]
+    sms: ["sms", "mastersystem"]
+    snes: ["snes", "snes-msu1"]
+    sufami-turbo: ["sufami-turbo", "sufami"]
+    super-acan: ["super-acan", "supracan"]
+    tg16: ["tg16", "pcengine"]
+    thomson-mo5: ["thomson-mo5", "thomson"]
+    ti-99: ["ti-99", "ti99"]
+    tic-80: ["tic-80", "tic80"]
+    tomy-tutor: ["tomy-tutor", "tutor"]
+    trs-80-color-computer: ["trs-80-color-computer", "coco"]
+    turbografx-cd: ["turbografx-cd", "pcenginecd"]
+    vc-4000: ["vc-4000", "vc4000"]
+    vic-20: ["vic-20", "c20"]
+    videopac-g7400: ["videopac-g7400", "videopacplus"]
+    wonderswan: ["wonderswan", "wswan"]
+    wonderswan-color: ["wonderswan-color", "wswanc"]
+    zelda-classic: ["zelda-classic", "zc210"]
+    zxs: ["zxs", "zxspectrum"]
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

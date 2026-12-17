@@ -4,7 +4,7 @@ metadata:
   name: romm
   namespace: romm
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
@@ -82,7 +82,6 @@ spec:
           volumeMounts:
             - name: roms
               mountPath: /romm/library/roms
-              readOnly: true
             - name: data
               mountPath: /romm/assets
               subPath: assets
