@@ -6,8 +6,50 @@ metadata:
 spec:
   entryPoints: [web]
   routes:
-    - match: Host(`bookorbit.nourez.net`) || Host(`10.0.0.225`)
+    - match: Host(`10.0.0.225`)
       kind: Rule
+      services:
+        - name: bookorbit
+          port: 80
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: bookorbit-https
+  namespace: bookorbit
+spec:
+  entryPoints: [websecure]
+  routes:
+    - match: Host(`bookorbit.nourez.net`)
+      kind: Rule
+      services:
+        - name: bookorbit
+          port: 80
+  tls:
+    secretName: bookorbit-tls
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: bookorbit-https-redirect
+  namespace: bookorbit
+spec:
+  redirectScheme:
+    scheme: https
+    permanent: true
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: bookorbit-http
+  namespace: bookorbit
+spec:
+  entryPoints: [web]
+  routes:
+    - match: Host(`bookorbit.nourez.net`)
+      kind: Rule
+      middlewares:
+        - name: bookorbit-https-redirect
       services:
         - name: bookorbit
           port: 80

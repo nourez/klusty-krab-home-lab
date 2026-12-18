@@ -302,9 +302,6 @@ the existing retained data PVC, libraries and added Secret key remain intact.
    This matches the live remotely managed route verified on 2026-10-09.
    Cloudflare terminates public HTTPS; the connector reaches the ClusterIP app
    Service directly. No HTTP Host Header override is required for this route.
-   The Traefik IngressRoute is an alternative: when using
-   `http://traefik.kube-system.svc.cluster.local:80`, set HTTP Host Header to
-   `bookorbit.nourez.net` so Traefik matches the host rule.
    No router port forward, new MetalLB IP, or cloudflared manifest edit is needed.
 4. `APP_URL` and `CLIENT_URL` are already `https://bookorbit.nourez.net`.
    Use this same URL in the web, iOS and KOReader clients. A browser-only Access
@@ -319,19 +316,31 @@ long requests should be tested with representative files before relying on
 remote imports. A hostname response alone is not proof that audiobook seeking,
 downloads or Watch transfers work.
 
-### Direct LAN access
+### Local HTTPS and AdGuard split DNS
 
-BookOrbit is also available at `http://10.0.0.225` through Traefik's LAN
-LoadBalancer. The IngressRoute accepts this IP alongside `bookorbit.nourez.net`,
-so clients can connect by IP without a DNS or Host header override. Other
-hostnames on the shared ingress address keep their existing routes.
+LAN clients using AdGuard resolve `bookorbit.nourez.net` to Traefik at
+`10.0.0.225`. This keeps uploads and downloads on the LAN while the same HTTPS
+URL uses the Cloudflare Tunnel off the LAN. `http://10.0.0.225` is available for
+direct IP testing.
 
-For iOS tunnel-isolation testing, use `http://10.0.0.225` as the server address
-while connected to the home LAN. This bypasses Cloudflare and reaches the same
-BookOrbit Service through Traefik. Public access remains
-`https://bookorbit.nourez.net` through the existing tunnel. `APP_URL` and
-`CLIENT_URL` remain set to the public URL, so generated links can still point
-there. LAN HTTPS is not configured for the IP address.
+1. Provision the `bookorbit-cloudflare-dns` Secret in namespace `bookorbit`
+   with a Cloudflare DNS API token under `api-token`. Use the same `nourez.net`
+   zone permissions documented for [Jellyfin](../jellyfin/README.md#one-time-credential-setup).
+   Cert-manager uses DNS-01 to issue and renew `bookorbit-tls`.
+2. After Argo syncs, verify trusted HTTPS directly against Traefik.
+
+   ```sh
+   kubectl -n bookorbit wait --for=condition=Ready certificate/bookorbit-tls --timeout=300s
+   curl --fail --resolve bookorbit.nourez.net:443:10.0.0.225 \
+     https://bookorbit.nourez.net/api/v1/health
+   ```
+
+3. In AdGuard Home at `http://10.0.0.241`, add an exact DNS rewrite for
+   `bookorbit.nourez.net` to `10.0.0.225` under **Filters → DNS rewrites**.
+   AdGuard stores the rewrite on its PVC.
+4. From a LAN client using AdGuard, verify the hostname returns `10.0.0.225`
+   and check that AAAA queries do not return a public address. Test a file
+   upload on the LAN and open the same hostname from a cellular connection.
 
 ## Validation
 
