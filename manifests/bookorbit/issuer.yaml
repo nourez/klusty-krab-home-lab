@@ -1,0 +1,20 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: bookorbit-letsencrypt
+  namespace: bookorbit
+spec:
+  acme:
+    email: nourez.raw@gmail.com
+    server: https://acme-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: bookorbit-letsencrypt-account
+    solvers:
+      - selector:
+          dnsNames:
+            - bookorbit.nourez.net
+        dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: bookorbit-cloudflare-dns
+              key: api-token

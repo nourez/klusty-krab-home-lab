@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: bookorbit-tls
+  namespace: bookorbit
+spec:
+  secretName: bookorbit-tls
+  dnsNames:
+    - bookorbit.nourez.net
+  issuerRef:
+    name: bookorbit-letsencrypt
+    kind: Issuer
+  privateKey:
+    rotationPolicy: Always
