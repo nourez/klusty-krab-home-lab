@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: romm-snapshot-guard
+  namespace: romm
+data:
+  default.conf.template: |
+    # Temporary guard: match the normalized path, ignoring queries.
+    map "$request_method:$uri" $romm_block_snapshot {
+        default 0;
+        ~^POST:/api/snapshots/?$ ${ROMM_BLOCK_SNAPSHOTS};
+    }
+
+    map $http_upgrade $romm_connection_upgrade {
+        default upgrade;
+        '' close;
+    }
+
+    server {
+        listen 8081;
+        server_name _;
+        client_max_body_size 0;
+
+        if ($romm_block_snapshot) {
+            return 404;
+        }
+
+        location / {
+            proxy_pass http://127.0.0.1:8080;
+            proxy_http_version 1.1;
+            proxy_set_header Host $http_host;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection $romm_connection_upgrade;
+            # Preserve incoming forwarding/auth headers.
+            proxy_request_buffering off;
+            proxy_buffering off;
+            proxy_read_timeout 3600s;
+            proxy_send_timeout 3600s;
+        }
+    }
