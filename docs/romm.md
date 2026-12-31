@@ -21,6 +21,13 @@ over SMB and rescan its platform to confirm RoMM sees the new file.
 
 ## Save bridge
 
+The bridge is currently **paused** (`replicas: 0` in
+`manifests/romm/save-pilot.yaml`) so its uploads do not interfere with client
+save-sync testing. Its configuration, credentials, and history PVC are retained.
+To resume, set `replicas: 1` and push the change for Argo to sync. The dashboard
+is unavailable while the bridge is paused. Existing bridge-uploaded saves remain
+in RoMM; pausing does not remove them or stop Syncthing itself.
+
 The bridge reads the existing `/mnt/retrogaming/Saves` tree and uploads matched
 saves to the RoMM account that owns the API token in Secret
 `romm/romm-save-pilot`. The pilot's deployment and history claim retain their

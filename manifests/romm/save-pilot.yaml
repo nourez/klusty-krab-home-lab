@@ -4,7 +4,9 @@ metadata:
   name: romm-save-pilot
   namespace: romm
 spec:
-  replicas: 1
+  # Paused to keep bridge uploads out of client save-sync testing.
+  # Restore to 1 in Git to resume; configuration and history PVC are retained.
+  replicas: 0
   strategy:
     type: Recreate
   selector:
