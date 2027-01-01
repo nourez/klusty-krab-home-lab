@@ -38,6 +38,36 @@ spec:
                   name: romm-credentials
                   key: database-password
       containers:
+        # All Service traffic passes through this temporary snapshot guard.
+        - name: snapshot-guard
+          image: docker.io/nginxinc/nginx-unprivileged:1.28.2-alpine
+          env:
+            # "0" restores snapshot creation; Argo rolls out the change.
+            - name: ROMM_BLOCK_SNAPSHOTS
+              value: "1"
+            - name: NGINX_ENVSUBST_FILTER
+              value: ^ROMM_BLOCK_SNAPSHOTS$
+          ports:
+            - name: guarded-http
+              containerPort: 8081
+          readinessProbe:
+            httpGet:
+              path: /api/heartbeat
+              port: guarded-http
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          volumeMounts:
+            - name: snapshot-guard
+              mountPath: /etc/nginx/templates/default.conf.template
+              subPath: default.conf.template
+              readOnly: true
         - name: romm
           image: docker.io/rommapp/romm:5.5.2
           envFrom:
@@ -95,6 +125,9 @@ spec:
               mountPath: /redis-data
               subPath: redis
       volumes:
+        - name: snapshot-guard
+          configMap:
+            name: romm-snapshot-guard
         - name: roms
           hostPath:
             path: /mnt/retrogaming/ROMS
@@ -115,7 +148,7 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: http
+      targetPort: guarded-http
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

@@ -21,6 +21,13 @@ over SMB and rescan its platform to confirm RoMM sees the new file.
 
 ## Save bridge
 
+The bridge is currently **paused** (`replicas: 0` in
+`manifests/romm/save-pilot.yaml`) so its uploads do not interfere with client
+save-sync testing. Its configuration, credentials, and history PVC are retained.
+To resume, set `replicas: 1` and push the change for Argo to sync. The dashboard
+is unavailable while the bridge is paused. Existing bridge-uploaded saves remain
+in RoMM; pausing does not remove them or stop Syncthing itself.
+
 The bridge reads the existing `/mnt/retrogaming/Saves` tree and uploads matched
 saves to the RoMM account that owns the API token in Secret
 `romm/romm-save-pilot`. The pilot's deployment and history claim retain their
@@ -31,6 +38,60 @@ Use the dashboard to review unmatched titles and conflicts. Keep upload-only
 mode until a disposable save has passed a round trip for the group being enabled.
 The standalone Dolphin, Cemu, and Eden trees continue to sync using their existing
 Syncthing folders. Validate each format before giving it a RoMM writer.
+
+## Temporary snapshot creation block
+
+The `snapshot-guard` NGINX sidecar returns **404** for `POST /api/snapshots`
+(including a trailing slash or query string). Other methods and paths pass
+through to RoMM, including slot sync and access to existing snapshots. This is
+a compatibility measure while clients differ in snapshot support; it does not
+disable snapshots inside RoMM itself.
+
+The `romm` Service targets the guard on port 8081, which forwards allowed traffic
+to RoMM on localhost:8080. This covers Traefik HTTPS, the Cloudflare Tunnel's
+direct Service origin, the LAN LoadBalancer, and its NodePort. Keep all clients
+on these Service-backed routes. Direct pod-IP access or port-forwarding to the
+RoMM container's port 8080 bypasses the guard.
+
+After Argo syncs the change, check the rollout and verify each client entry URL:
+
+```bash
+kubectl -n romm rollout status deployment/romm --timeout=180s
+# Repeat with the LAN LoadBalancer URL and from outside the LAN for the tunnel.
+curl -i -X POST https://romm.nourez.net/api/snapshots
+curl -i https://romm.nourez.net/api/heartbeat
+```
+
+Expect 404 for snapshot creation and a healthy heartbeat. Then verify a disposable
+slot save round trip with Tender/Grout. Cocoon's fallback is unverified: it may
+use slots or fail save sync. In RoMM 5.5, a channel with snapshots prioritizes
+them on the latest-save endpoint even when a classic save has a newer timestamp.
+The guard does not convert or delete existing snapshots, so those channels can
+still serve stale saves to clients without snapshot support. Creating a fresh
+classic save alone does not fix that precedence. Back up and reconcile the
+channel's saves before removing any existing snapshots separately. Browser saves
+that require snapshot creation will also fail, so do not rely on web-player
+saves while this guard is enabled.
+
+### Re-enable snapshots with one setting
+
+In `manifests/romm/romm.yaml`, set the `snapshot-guard` container's
+`ROMM_BLOCK_SNAPSHOTS` environment variable to `"0"` (allow) instead of `"1"`
+(block). Commit and push through the normal GitOps workflow. Argo syncs the
+Deployment change and automatically replaces the pod; no manual restart or
+Service/ingress change is needed. Set it back to `"1"` to block creation again.
+This is a proxy setting maintained here, not a native RoMM feature flag.
+
+Once the rollout finishes, use a disposable game to confirm a snapshot save
+round trip with each updated client. The unauthenticated POST check above should
+now reach RoMM's authentication/validation response rather than the guard's 404.
+
+The proxy can remain in pass-through mode. To remove it entirely later, change
+the Service's `targetPort` back to `http`, remove the `snapshot-guard` container
+and volume from `romm.yaml`, and delete `manifests/romm/snapshot-guard.yaml`.
+If editing the ConfigMap template itself, restart the deployment after sync:
+its `subPath` mount does not receive ConfigMap updates in a running pod, and the
+template is rendered only at container startup.
 
 ## Production migration
 
