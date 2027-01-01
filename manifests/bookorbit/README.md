@@ -6,10 +6,12 @@ and ABS-Hardcover sync as of 2026-10-15. Those services are being retired; see
 writable ebook, audiobook and comics folders. Retirement does not automatically
 move media, import history, or configure integrations.
 
-## Verified upstream configuration (2026-10-08)
+## Verified upstream configuration (3.14.0)
 
-- [BookOrbit 3.3.0](https://github.com/bookorbit/bookorbit/releases/tag/v3.3.0)
-  publishes `ghcr.io/bookorbit/bookorbit:3.3.0` for amd64 and arm64.
+- [BookOrbit 3.14.0](https://github.com/bookorbit/bookorbit/releases/tag/v3.14.0)
+  publishes `ghcr.io/bookorbit/bookorbit:3.14.0` for amd64 and arm64.
+  The API and download-cache-cleanup helper use the same pinned GHCR
+  multi-platform digest; the read-aloud worker is pinned to its matching release.
 - [Official installation](https://bookorbit.app/installation) and
   [Compose](https://github.com/bookorbit/bookorbit/blob/main/docker-compose.yml)
   use port 3000, `/data`, PostgreSQL plus pgvector, and `POSTGRES_*`,
@@ -162,13 +164,13 @@ after adding the Secret key. Then retry saving the provider in Settings → Serv
 
 ## CPU read-aloud worker
 
-The API uses `ghcr.io/bookorbit/bookorbit:3.13.0`. The worker uses the
-matching published `ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.13.0`, pinned
+The API uses `ghcr.io/bookorbit/bookorbit:3.14.0`. The worker uses the
+matching published `ghcr.io/bookorbit/bookorbit-read-aloud-worker:3.14.0`, pinned
 to its GHCR multi-platform digest (linux/amd64 and linux/arm64). Configuration,
 authenticated `/health`, UID/GID and filesystem layout follow
 [upstream read-aloud documentation](https://github.com/bookorbit/bookorbit/blob/main/docs/READ_ALOUD.md),
-the [3.13.0 Compose file](https://github.com/bookorbit/bookorbit/blob/v3.13.0/docker-compose.yml)
-and [worker image](https://github.com/bookorbit/bookorbit/blob/v3.13.0/workers/read-aloud/Dockerfile).
+the [3.14.0 Compose file](https://github.com/bookorbit/bookorbit/blob/v3.14.0/docker-compose.yml)
+and [worker image](https://github.com/bookorbit/bookorbit/blob/v3.14.0/workers/read-aloud/Dockerfile).
 
 This aligns an existing EPUB with its audiobook; it does not synthesize speech.
 The worker runs one job at a time, explicitly on CPU, with requests of 150m CPU
@@ -249,7 +251,7 @@ kubectl top nodes
 kubectl -n bookorbit logs deployment/bookorbit-read-aloud-worker --tail=100
 ```
 
-Expect version `3.13.0`, CPU device, all three readable library roots, and free
+Expect version `3.14.0`, CPU device, all three readable library roots, and free
 space on the data volume. Confirm all `/books/*` mounts report `ro` and
 `/data/read-aloud` reports `rw`. Readiness/startup/liveness probes authenticate
 against `/health`; tokens are never embedded in probe arguments.

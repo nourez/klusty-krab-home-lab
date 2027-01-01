@@ -46,7 +46,12 @@ regenerate credentials independently of the DB role.
 
 Network policies allow these pods to reach PostgreSQL and Decypharr. The job
 has no service account token, runs as UID/GID 1000, drops capabilities, and has
-a read-only container filesystem. It uses BookOrbit 3.3.0's bundled `pg` module.
+a read-only container filesystem. It uses BookOrbit 3.14.0's bundled `pg` module,
+pinned to the same image digest as the API.
+The v3.14.0 Dockerfile still places runtime dependencies under `/app/node_modules`;
+the upstream schema retains the tables and columns used by `cleanup.cjs`.
+The CronJob stays suspended while Decypharr is archived; revalidate with a dry
+run against the migrated database before resuming it.
 
 ## Verification and operation
 
