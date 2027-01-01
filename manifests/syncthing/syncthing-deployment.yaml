@@ -20,7 +20,7 @@ spec:
         kubernetes.io/hostname: klusty-krab-node-1
       containers:
         - name: syncthing
-          image: syncthing/syncthing:2.1.7
+          image: syncthing/syncthing:2.2.0
           env:
             - name: TZ
               value: America/Toronto
